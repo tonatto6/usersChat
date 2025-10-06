@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Chat</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="~/lib/signalr/signalr.js"></script>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">
+        <h2>Chat Room</h2>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <!-- Messages will appear here -->
+        <!-- <div class="message received">
+          <span class="sender">Bot</span>
+          <p>Hello! How can I help you?</p>
+        </div>
+        <div class="message sent">
+          <span class="sender">You</span>
+          <p>Hi there!</p>
+        </div> -->
+      </div>
+      <div class="chat-input">
+        <input
+          type="text"
+          id="message-input"
+          placeholder="Type your message..."
+        />
+        <button id="send-button">Send</button>
+      </div>
+    </div>
+    <script>
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl("https://localhost:7231/chatHub") // The endpoint mapped in Program.cs
+        .build();
+
+      connection
+        .start()
+        .then(() => console.log("SignalR Connected!"))
+        .catch((err) => console.error(err.toString()));
+
+      connection.on("ReceiveMessage", function (user, message) {
+        addMessage(user, message, "received");
+        console.log(`${user} says ${message}`);
+      });
+      const sendButton = document.getElementById("send-button");
+      const messageInput = document.getElementById("message-input");
+      const chatMessages = document.getElementById("chat-messages");
+
+      // Función para agregar mensaje
+      function addMessage(sender, text, type) {
+        const messageDiv = document.createElement("div");
+        messageDiv.classList.add("message", type);
+
+        const senderSpan = document.createElement("span");
+        senderSpan.classList.add("sender");
+        senderSpan.textContent = sender;
+
+        const messageText = document.createElement("p");
+        messageText.textContent = text;
+
+        messageDiv.appendChild(senderSpan);
+        messageDiv.appendChild(messageText);
+        chatMessages.appendChild(messageDiv);
+
+        // Scrollear hacia abajo
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Evento al enviar mensaje
+      sendButton.addEventListener("click", () => {
+        const text = messageInput.value.trim();
+        if (text !== "") {
+          addMessage("You", text, "sent");
+          messageInput.value = "";
+
+          // Simular respuesta automática
+          //setTimeout(() => {
+          //addMessage("Bot", "This is a dynamic response!", "received");
+          //}, 1000);
+        }
+      });
+
+      // Enviar con Enter
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          sendButton.click();
+        }
+      });
+    </script>
+  </body>
+</html>
